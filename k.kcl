@@ -1,6 +1,6 @@
 package {
     name = "font_truetype"
-    version = "0.2.0"
+    version = "0.2.1"
     license = "MIT"
     edition = "2026"
     description = "K1281 K 字体表读取 (用户界面 / 字体与排版)"

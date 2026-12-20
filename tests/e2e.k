@@ -18,5 +18,13 @@ fn main() { let font = "\x00\x01\x00\x00\x00\x0a\x00\x80\x00\x03\x00\x20\x4f\x53
     let start = cmap.offset + font_truetype::be(font, cmap.offset + 8, 4);
     assert(font_truetype::be(font, start, 2) == 4 && font_truetype::map4(font[start..], 1488) == 2 && font_truetype::map4(font[start..], 63) == 0);
     assert(font_truetype::glyph(font, 65, g) == 0 && g.id == 1);
+    assert(font_truetype::read_table(font, "ZZZZ", t) == 2);
+    // Format 4 subtable with idRangeOffset != 0 and without 0xFFFF sentinel
+    let f4: u8[26] = [0, 4, 0, 26, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0, 66, 0, 0, 0, 65, 0, 0, 0, 2, 0, 7];
+    assert(font_truetype::map4(f4[..], 65) == 7 && font_truetype::map4(f4[..], 67) == 0);
+    // Format-4-only cmap header (version=0, numTables=1, platform=3, encoding=1, offset=12) + f4
+    var cm4: u8[38] = [0; 38]; cm4[3] = 1; cm4[5] = 3; cm4[7] = 1; cm4[11] = 12;
+    for idx in 26 { cm4[12 + idx] = f4[idx]; }
+    assert(font_truetype::lookup(cm4[..], 65) == 7);
     print("E2E OK");
 }
